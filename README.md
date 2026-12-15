@@ -1,41 +1,65 @@
-# The Pampered Paw Pet Resort & Spa 🐾
+# The Pampered Paw: website + apps (demo)
 
-Website and price estimator for **The Pampered Paw**, 10797 State Highway 99N, Ada, OK 74820.
-Branding (logo, blue `#066fc5` / `#0084ff` palette, photos), services, prices and policies come from
-[thepamperedpawada.com](https://www.thepamperedpawada.com/).
+A pitch demo of one connected system for **The Pampered Paw Pet Resort & Spa** (Ada, OK):
 
-## What it does
+| Who | Where | What they can do |
+|---|---|---|
+| **Customers** | Website + iOS/Android app | Browse services and prices, get a live estimate, create an account, add pets and vaccine dates, request boarding/daycare/cat stays with spa add-ons and shuttle, get care updates during the stay, **pay online (Square)** or at the front desk |
+| **Employees** | App (or browser at the front desk) | **Today** board (arrivals, check-in/out, pick-ups, shuttle runs), **Care** checklist per pet (meals, potty, play, meds) and updates to owners, **Tasks** for the day |
+| **Owner / admin** | App or browser | Dashboard (requests, occupancy, payments online vs kiosk, vaccine alerts), approve/decline bookings, record **Square kiosk** payments, clients, team and daily checklist, prices/suite counts/holiday dates |
 
-A public website for the business. It keeps their current workflow: **all booking happens in their existing Gingr Customer Portal** (`thepamperedpawada.gingrapp.com`), exactly like their current site's "Book Now!" button.
+It is all one Expo (React Native) codebase, so the website, the iPhone app and the Android app share the same screens and data.
 
-- **Home**: services, founders' story, photo gallery, hours, first-visit checklist
-- **Services & rates**: suite pricing (1–4 dogs sharing, high-volume season), cat condos, daycare and packages, spa price list, training, walking, pet shuttle
-- **Price estimator**: pick dog boarding (4x6, 4x4 or 2x3 suite, sharing or separate), cat boarding or daycare (full/half day, weekdays only), dates, per-dog spa add-ons, shuttle and in-house food to see an itemized estimate, plus reminders of drop-off/pick-up windows and policies. It then links to the Customer Portal or the phone number. Nothing is saved or sent.
-- **FAQ**: vaccinations, food, spay/neuter, heat, breeds, canine cough
-- "Book Now!" buttons open the Customer Portal
+> **Not affiliated with or approved by The Pampered Paw yet.** Branding, photos, services and prices come from thepamperedpawada.com for the pitch. Get the owners’ approval before publishing anything. Every customer, pet and employee in the demo is fictional.
 
-Prices and business details live in the `BUSINESS` object at the top of `app.js`.
+## Try the demo
 
-## Things to check
+Sign in and tap one of the demo accounts. No password is needed.
 
-- **High-season dates** aren't on the website. Placeholder holiday dates are in `BUSINESS.highSeason` in `app.js`.
-- **High-season price for 4 dogs sharing** isn't listed on the website. It's set to the regular price + $3, matching every other high-season price.
-- The website lists different prices in two places. The app uses the dedicated service pages:
-  - Pet shuttle: the homepage says "$20 one way / $40 round trip", but the Pet Shuttle page says $15–20 / $25–30.
-  - Dog walking: the homepage says "$30 per walk", but the Dog Walking page says $15–45.
-- Headings use Fraunces as a free stand-in for the site's Recoleta font (Recoleta is a paid font). Body text is Work Sans, as on the site.
+- **Customer:** Sarah Johnson (Biscuit is staying now; Bear has daycare booked)
+- **Employee:** Maddie Carter (Kennel Lead) or Tyler Nguyen
+- **Owner / admin:** sees everything, and can also open the team view
 
-## Running it
+Demo data is created relative to today and saved on the device. *Owner → Settings → Reset demo data* starts over.
 
-No install or build step. Open `index.html` in a browser, or host the folder on any static host (GitHub Pages, Netlify, etc.).
+## Run it
 
-## Before going live
+```bash
+npm install
+npx expo start          # scan the QR code with Expo Go (iOS/Android), or press w for web
+npx expo export --platform web   # static website build in dist/
+npx tsc --noEmit && npx expo lint
+```
 
-This uses The Pampered Paw's name, logo, photos and text, so it should only be published with the owners' approval.
+Store builds use EAS (`npx eas-cli@latest build --platform all`, then `eas submit`). The bundle ID and package are set to `com.pamperedpaw.app` in `app.json`. Change them to the business’s own before submitting.
 
-## Files
+## Code map
 
-- `index.html`: page shell
-- `styles.css`: styling (brand colors and fonts)
-- `app.js`: business details and prices (`BUSINESS`), pages and the price estimator
-- `assets/`: logo, favicon and photos from the business website
+```
+src/app/            routes (Expo Router)
+  index, services, faq, estimate, sign-in, sign-up   public website
+  customer/         customer app (tabs: Home, Book, My Pets, Account)
+  staff/            employee app (tabs: Today, Care, Tasks, Me)
+  admin/            owner app (tabs: Dashboard, Bookings, Clients, Team, Settings)
+src/features/       screens shared across apps (booking builder, booking detail, care board…)
+src/lib/            types, pricing rules, demo store, Supabase client
+src/ui/             design kit, site header/footer, app shell (sidebar on desktop, tabs on phone)
+supabase/schema.sql database tables + row-level security for going live
+```
+
+All pricing lives in `src/lib/pricing.ts` and the owner-editable `BusinessSettings`. The estimate, booking request and booking detail all use the same function, so they always agree.
+
+## Going live (after the owners say yes)
+
+1. **Supabase:** create a project, run `supabase/schema.sql`, and set `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Then re-implement the actions in `src/lib/store.tsx` against the tables (`src/lib/supabase.ts` has the client). The row-level security rules give customers only their own data, the team the operational data, and the owner staff and settings.
+2. **Payments (Square):** online payments use Square Web Payments / checkout links through a Supabase Edge Function, which stores `square_payment_id`. Front-desk payments stay on their **Square kiosk**; staff tap “Record kiosk payment”, or this is automated later with Square’s Payments API webhooks.
+3. **Notifications:** Expo push notifications for approvals, updates and reminders; email via Supabase.
+4. **Booking software:** the business currently uses Gingr. Decide with the owners whether this replaces it or syncs with it.
+
+## To confirm with the owners
+
+- Number of suites of each size, and daycare capacity (placeholders: 6 × 4x6, 10 × 4x4, 6 × 2x3, 4 cat condos, 30 daycare dogs)
+- Holiday-season dates (placeholders) and the 4-dog holiday price
+- Shuttle and walking prices: their website lists them inconsistently in two places
+- Required vaccines and how they want records submitted
+- Demo pets reuse photos from their website; the live app uses photos customers upload
