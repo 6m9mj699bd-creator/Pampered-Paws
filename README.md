@@ -1,30 +1,24 @@
 # The Pampered Paw Pet Resort & Spa 🐾
 
-Booking site and staff dashboard for **The Pampered Paw**, 10797 State Highway 99N, Ada, OK 74820.
+Website and price estimator for **The Pampered Paw**, 10797 State Highway 99N, Ada, OK 74820.
 Branding (logo, blue `#066fc5` / `#0084ff` palette, photos), services, prices and policies come from
 [thepamperedpawada.com](https://www.thepamperedpawada.com/).
 
 ## What it does
 
-**For customers**
-- Home page: services, founders' story, photo gallery, hours, first-visit checklist
-- Services & rates: suite pricing (1–4 dogs sharing, high-volume season), cat condos, daycare and packages, spa price list, training, walking, pet shuttle
-- FAQ: vaccinations, food, spay/neuter, heat, breeds, canine cough
-- Booking requests for **dog boarding** (choose 4x6, 4x4 or 2x3 suite, sharing or separate), **cat boarding** and **doggie daycare** (full/half day, weekdays only), with per-dog spa add-ons, pet shuttle, in-house food and a live price estimate
-- Drop-off/pick-up window reminders, capacity check, and warnings (daycare needs spayed/neutered dogs, shuttle is weekdays only, etc.)
-- Links to the existing Gingr **Customer Portal** for profiles, waivers and shot records
-- "Check my booking" lookup by reference number
+A public website for the business. It keeps their current workflow: **all booking happens in their existing Gingr Customer Portal** (`thepamperedpawada.gingrapp.com`), exactly like their current site's "Book Now!" button.
 
-**For staff** (click **Staff**, default PIN `1234`)
-- **Today**: pets in house, suites and daycare counts, arrivals/departures with check-in/out, shuttle runs, printable care sheet (meds, in-heat, spa due, house food)
-- **Bookings**: search, approve/decline, mark paid, text/email the owner a ready-made confirmation, staff notes, CSV export
-- **Calendar**: suites and daycare booked each day, with high season highlighted
-- **Settings**: suite counts and rates, high-season dates, daycare/spa/shuttle prices, PIN, backup/restore, demo data
+- **Home**: services, founders' story, photo gallery, hours, first-visit checklist
+- **Services & rates**: suite pricing (1–4 dogs sharing, high-volume season), cat condos, daycare and packages, spa price list, training, walking, pet shuttle
+- **Price estimator**: pick dog boarding (4x6, 4x4 or 2x3 suite, sharing or separate), cat boarding or daycare (full/half day, weekdays only), dates, per-dog spa add-ons, shuttle and in-house food to see an itemized estimate, plus reminders of drop-off/pick-up windows and policies. It then links to the Customer Portal or the phone number. Nothing is saved or sent.
+- **FAQ**: vaccinations, food, spay/neuter, heat, breeds, canine cough
+- "Book Now!" buttons open the Customer Portal
+
+Prices and business details live in the `BUSINESS` object at the top of `app.js`.
 
 ## Things to check
 
-- **Suite counts** (how many 4x6, 4x4, 2x3 and cat condos) and **daycare capacity** are placeholders. Set them in Settings.
-- **High-season dates** aren't on the website. Placeholder holiday dates are in Settings.
+- **High-season dates** aren't on the website. Placeholder holiday dates are in `BUSINESS.highSeason` in `app.js`.
 - **High-season price for 4 dogs sharing** isn't listed on the website. It's set to the regular price + $3, matching every other high-season price.
 - The website lists different prices in two places. The app uses the dedicated service pages:
   - Pet shuttle: the homepage says "$20 one way / $40 round trip", but the Pet Shuttle page says $15–20 / $25–30.
@@ -35,13 +29,13 @@ Branding (logo, blue `#066fc5` / `#0084ff` palette, photos), services, prices an
 
 No install or build step. Open `index.html` in a browser, or host the folder on any static host (GitHub Pages, Netlify, etc.).
 
-## Limitation (prototype)
+## Before going live
 
-Data is stored in the browser's `localStorage`, so bookings made on a customer's phone **are not visible** on the staff computer, and the PIN is not real security. Taking real online requests needs a shared backend (e.g. Supabase or Firebase) with staff logins and text/email alerts, or an integration with the Gingr portal the business already uses.
+This uses The Pampered Paw's name, logo, photos and text, so it should only be published with the owners' approval.
 
 ## Files
 
 - `index.html`: page shell
 - `styles.css`: styling (brand colors and fonts)
-- `app.js`: all app logic (routing, pricing, booking, staff dashboard)
+- `app.js`: business details and prices (`BUSINESS`), pages and the price estimator
 - `assets/`: logo, favicon and photos from the business website
